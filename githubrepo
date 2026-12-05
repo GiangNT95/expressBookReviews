@@ -1,0 +1,3 @@
+curl https://api.github.com/repos/GiangNT95/expressBookReviews | jq '.parent.full_name'
+
+"IBM-Developer-Skills-Network/expressBookReviews"
