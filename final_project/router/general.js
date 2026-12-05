@@ -1,3 +1,4 @@
+const axios = require("axios");
 const express = require('express');
 let books = require("./booksdb.js");
 let isValid = require("./auth_users.js").isValid;
@@ -33,12 +34,39 @@ public_users.post("/register", (req, res) => {
     });
 });
 
+// Get all books using async-await
+public_users.get('/async/books', async (req, res) => {
+    try {
+        const response = await axios.get('http://localhost:5000/');
+        return res.status(200).json(response.data);
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+});
 
 // Get the book list available in the shop
 public_users.get('/', function (req, res) {
     return res.status(200).send(JSON.stringify(books, null, 4));
 });
 
+// Get book by ISBN using Promises
+public_users.get('/async/isbn/:isbn', (req, res) => {
+
+    const isbn = req.params.isbn;
+
+    axios
+        .get(`http://localhost:5000/isbn/${isbn}`)
+        .then((response) => {
+            res.status(200).json(response.data);
+        })
+        .catch((error) => {
+            res.status(500).json({
+                message: error.message
+            });
+        });
+});
 
 // Get book details based on ISBN
 public_users.get('/isbn/:isbn', function (req, res) {
@@ -48,6 +76,24 @@ public_users.get('/isbn/:isbn', function (req, res) {
     return res.status(200).json(books[isbn]);
 });
 
+// Get books by author using async-await
+public_users.get('/async/author/:author', async (req, res) => {
+
+    const author = req.params.author;
+
+    try {
+        const response = await axios.get(
+            `http://localhost:5000/author/${author}`
+        );
+
+        return res.status(200).json(response.data);
+
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+});
 
 // Get book details based on author
 public_users.get('/author/:author', function (req, res) {
@@ -65,6 +111,24 @@ public_users.get('/author/:author', function (req, res) {
     return res.status(200).json(filteredBooks);
 });
 
+// Get books by title using async-await
+public_users.get('/async/title/:title', async (req, res) => {
+
+    const title = req.params.title;
+
+    try {
+        const response = await axios.get(
+            `http://localhost:5000/title/${title}`
+        );
+
+        return res.status(200).json(response.data);
+
+    } catch (error) {
+        return res.status(500).json({
+            message: error.message
+        });
+    }
+});
 
 // Get all books based on title
 public_users.get('/title/:title', function (req, res) {
